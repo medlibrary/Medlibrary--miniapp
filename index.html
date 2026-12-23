@@ -1,59 +1,192 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StudyVerse Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyVerse Reminders</title>
 <style>
 body {
-  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
   background: #101827;
   color: white;
-  text-align: center;
-  padding: 20px;
+  font-family: Arial, sans-serif;
 }
-.container {
-  max-width: 450px;
-  margin: auto;
-}
-h1 { color: #8b9cff; }
+.container { max-width: 450px; margin: auto; }
+h1 { color: #9aaaff; }
 .card {
   background: #202d42;
   padding: 20px;
-  margin: 15px 0;
-  border-radius: 15px;
+  border-radius: 16px;
+  margin: 18px 0;
 }
-button {
-  background: #7185ff;
-  color: white;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 10px;
+label { display: block; margin: 14px 0 7px; }
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 0;
+  border-radius: 9px;
   font-size: 16px;
 }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #788cff;
+  color: white;
+  font-size: 16px;
+}
+.reminder {
+  background: #303e56;
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 10px;
+}
+small { color: #b9c5dc; }
 </style>
 </head>
 <body>
 <div class="container">
 <h1>📚 StudyVerse</h1>
-<p>Your Virtual Study Library</p>
+<p>Your personal study reminder planner</p>
 
 <div class="card">
-<h2>📅 Study Schedule</h2>
-<p>Manage your daily, weekly and monthly reminders.</p>
-<button onclick="alert('Schedule feature coming soon!')">Open Schedule</button>
+<h2>⏰ Create Reminder</h2>
+
+<label>Reminder name</label>
+<input id="task" placeholder="Example: Anatomy revision">
+
+<label>Repeat</label>
+<select id="repeat" onchange="changeRepeat()">
+<option value="daily">Daily</option>
+<option value="weekly">Weekly</option>
+<option value="monthly">Monthly</option>
+</select>
+
+<div id="weekly" style="display:none">
+<label>Choose weekday</label>
+<select id="weekday">
+<option value="Monday">Monday</option>
+<option value="Tuesday">Tuesday</option>
+<option value="Wednesday">Wednesday</option>
+<option value="Thursday">Thursday</option>
+<option value="Friday">Friday</option>
+<option value="Saturday">Saturday</option>
+<option value="Sunday">Sunday</option>
+</select>
+</div>
+
+<div id="monthly" style="display:none">
+<label>Choose date</label>
+<select id="monthday">
+</select>
+</div>
+
+<label>Choose time (IST)</label>
+<input type="time" id="time" required>
+
+<button onclick="saveReminder()">Save Reminder</button>
 </div>
 
 <div class="card">
-<h2>📖 Virtual Library</h2>
-<p>Learn, revise and grow every day.</p>
-<button onclick="alert('Library coming soon!')">Open Library</button>
+<h2>📅 My Reminders</h2>
+<div id="list">No reminders saved yet.</div>
+</div>
+<small>StudyVerse • India Standard Time (IST)</small>
 </div>
 
-<div class="card">
-<h2>⏰ Study Reminder</h2>
-<p>Stay consistent with your studies.</p>
-</div>
-</div>
+<script>
+const days = document.getElementById("monthday");
+for(let i=1;i<=31;i++){
+  days.add(new Option(i,i));
+}
+
+function changeRepeat(){
+  const type=document.getElementById("repeat").value;
+  document.getElementById("weekly").style.display =
+    type==="weekly" ? "block":"none";
+  document.getElementById("monthly").style.display =
+    type==="monthly" ? "block":"none";
+}
+
+function getReminders(){
+  return JSON.parse(localStorage.getItem("studyReminders") || "[]");
+}
+
+function saveReminder(){
+  const task=document.getElementById("task").value.trim();
+  const time=document.getElementById("time").value;
+  const repeat=document.getElementById("repeat").value;
+
+  if(!task || !time){
+    alert("Please enter a task and select a time.");
+    return;
+  }
+
+  const reminder={
+    id:Date.now(),
+    task,
+    time,
+    repeat,
+    day:document.getElementById("weekday").value,
+    date:document.getElementById("monthday").value
+  };
+
+  const reminders=getReminders();
+  reminders.push(reminder);
+  localStorage.setItem("studyReminders",JSON.stringify(reminders));
+
+  document.getElementById("task").value="";
+  document.getElementById("time").value="";
+  showReminders();
+  alert("Reminder saved!");
+}
+
+function deleteReminder(id){
+  const reminders=getReminders().filter(r=>r.id!==id);
+  localStorage.setItem("studyReminders",JSON.stringify(reminders));
+  showReminders();
+}
+
+function showReminders(){
+  const reminders=getReminders();
+  const list=document.getElementById("list");
+
+  if(!reminders.length){
+    list.textContent="No reminders saved yet.";
+    return;
+  }
+
+  list.innerHTML="";
+  reminders.forEach(r=>{
+    const item=document.createElement("div");
+    item.className="reminder";
+
+    const detail=r.repeat==="weekly" ? r.day :
+      r.repeat==="monthly" ? "Date "+r.date : "Every day";
+
+    const title=document.createElement("strong");
+    title.textContent=r.task;
+
+    const info=document.createElement("p");
+    info.textContent=r.time+" • "+detail+" • IST";
+
+    const remove=document.createElement("button");
+    remove.textContent="Delete";
+    remove.onclick=()=>deleteReminder(r.id);
+
+    item.append(title,info,remove);
+    list.appendChild(item);
+  });
+}
+
+showReminders();
+</script>
 </body>
 </html>
+
+
