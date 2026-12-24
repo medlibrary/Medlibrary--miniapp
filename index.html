@@ -4,61 +4,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StudyVerse Reminders</title>
+<title>StudyVerse Virtual Library</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;background:#101827;color:#fff;
+ font-family:Arial,sans-serif
 }
-.container { max-width: 450px; margin: auto; }
-h1 { color: #9aaaff; }
-.card {
-  background: #202d42;
-  padding: 20px;
-  border-radius: 16px;
-  margin: 18px 0;
+.container{max-width:480px;margin:auto;padding-bottom:30px}
+h1{color:#a6b5ff;margin-bottom:4px}
+h2{font-size:19px}
+p,small{color:#bdc9dd}
+.card{
+ background:#202d42;padding:17px;border-radius:16px;
+ margin:14px 0
 }
-label { display: block; margin: 14px 0 7px; }
-input, select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  border: 0;
-  border-radius: 9px;
-  font-size: 16px;
+nav{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:6px;margin:20px 0
 }
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 18px;
-  border: 0;
-  border-radius: 10px;
-  background: #788cff;
-  color: white;
-  font-size: 16px;
+nav button{
+ padding:12px 2px;margin:0;font-size:12px;
+ background:#293954
 }
-.reminder {
-  background: #303e56;
-  padding: 12px;
-  border-radius: 9px;
-  margin-top: 10px;
+button{
+ background:#788cff;color:white;border:0;
+ padding:12px;border-radius:9px;
+ margin-top:12px;font-size:14px
 }
-small { color: #b9c5dc; }
+button.active{background:#788cff}
+input,select{
+ width:100%;padding:13px;margin-top:7px;
+ border:0;border-radius:9px;background:#f3f5fa;
+ color:#172238;font-size:15px
+}
+label{display:block;margin-top:13px;font-size:14px}
+.hidden{display:none!important}
+.item{
+ display:flex;align-items:center;gap:10px;
+ background:#303e56;padding:12px;
+ border-radius:10px;margin-top:10px
+}
+.item input[type=checkbox]{width:19px;height:19px;margin:0}
+.details{flex:1;min-width:0;overflow-wrap:anywhere}
+.done .details{text-decoration:line-through;opacity:.55}
+.delete{background:#bd5263;margin:0;padding:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{
+ background:#303e56;border-radius:12px;
+ padding:15px;text-align:center
+}
+.big{font-size:25px;color:#aebaff;font-weight:bold}
+.tag{color:#9eb0ff;font-size:12px}
+.progress{
+ height:9px;background:#394862;border-radius:10px;
+ overflow:hidden;margin-top:12px
+}
+.bar{height:100%;background:#8496ff;width:0%}
+footer{text-align:center;color:#9ba9c0;font-size:12px;margin-top:25px}
 </style>
 </head>
+
 <body>
 <div class="container">
+
+<header>
 <h1>📚 StudyVerse</h1>
-<p>Your personal study reminder planner</p>
+<p>Your personal virtual study library 🎓</p>
+</header>
+
+<nav>
+<button class="active" onclick="openTab('profile',this)">👤 Profile</button>
+<button onclick="openTab('schedule',this)">📅 Schedule</button>
+<button onclick="openTab('reminder',this)">⏰ Reminder</button>
+<button onclick="openTab('tracker',this)">📊 Tracker</button>
+</nav>
+
+<!-- PROFILE -->
+<section id="profile">
+
+<div class="card">
+<h2>👤 Student Profile</h2>
+
+<label>Telegram ID</label>
+<input id="telegramId" readonly placeholder="Open through Telegram">
+
+<label>Name</label>
+<input id="telegramName" readonly placeholder="Telegram name">
+
+<label>Target exam</label>
+<select id="exam">
+<option>NEET PG</option>
+<option>NEET UG</option>
+<option>University Exam</option>
+<option>Other</option>
+</select>
+
+<label>Daily study goal (hours)</label>
+<input id="goal" type="number" min="1" max="24" value="5">
+
+<button onclick="saveProfile()">Save Profile</button>
+<p id="profileMessage"></p>
+</div>
+
+<div class="card">
+<h2>🔥 My Study Streak</h2>
+<div class="big" id="profileStreak">0 Days</div>
+<small>Consecutive days with recorded study</small>
+</div>
+
+<div class="card">
+<h2>📅 Today's Schedule</h2>
+<div id="profileToday">No tasks scheduled today.</div>
+</div>
+
+<div class="card">
+<h2>🎯 Today's Progress</h2>
+<div class="big" id="profileProgress">0%</div>
+<div class="progress"><div class="bar" id="profileBar"></div></div>
+<small id="profileProgressText">0 of 0 tasks completed</small>
+</div>
+
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule" class="hidden">
+
+<div class="card">
+<h2>📅 Create Study Schedule</h2>
+
+<label>Subject / Task</label>
+<input id="studyTask" placeholder="Example: Anatomy revision">
+
+<label>Date</label>
+<input id="studyDate" type="date">
+
+<label>Study time</label>
+<input id="studyTime" type="time">
+
+<button onclick="addSchedule()">+ Add Schedule</button>
+</div>
+
+<div class="card">
+<h2>✅ My Study Checklist</h2>
+<div id="scheduleList">No study tasks yet.</div>
+</div>
+
+</section>
+
+<!-- REMINDER -->
+<section id="reminder" class="hidden">
 
 <div class="card">
 <h2>⏰ Create Reminder</h2>
 
 <label>Reminder name</label>
-<input id="task" placeholder="Example: Anatomy revision">
+<input id="reminderTask" placeholder="Example: Revise Anatomy">
 
 <label>Repeat</label>
 <select id="repeat" onchange="changeRepeat()">
@@ -67,126 +171,381 @@ small { color: #b9c5dc; }
 <option value="monthly">Monthly</option>
 </select>
 
-<div id="weekly" style="display:none">
-<label>Choose weekday</label>
+<div id="weekly" class="hidden">
+<label>Weekday</label>
 <select id="weekday">
-<option value="Monday">Monday</option>
-<option value="Tuesday">Tuesday</option>
-<option value="Wednesday">Wednesday</option>
-<option value="Thursday">Thursday</option>
-<option value="Friday">Friday</option>
-<option value="Saturday">Saturday</option>
-<option value="Sunday">Sunday</option>
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
+<option>Saturday</option>
+<option>Sunday</option>
 </select>
 </div>
 
-<div id="monthly" style="display:none">
-<label>Choose date</label>
-<select id="monthday">
-</select>
+<div id="monthly" class="hidden">
+<label>Day of month</label>
+<select id="monthday"></select>
 </div>
 
-<label>Choose time (IST)</label>
-<input type="time" id="time" required>
+<label>Reminder time (IST)</label>
+<input id="reminderTime" type="time">
 
-<button onclick="saveReminder()">Save Reminder</button>
+<button onclick="addReminder()">+ Save Reminder</button>
 </div>
 
 <div class="card">
-<h2>📅 My Reminders</h2>
-<div id="list">No reminders saved yet.</div>
+<h2>🔔 My Reminder Checklist</h2>
+<div id="reminderList">No reminders saved yet.</div>
 </div>
-<small>StudyVerse • India Standard Time (IST)</small>
+
+</section>
+
+<!-- TRACKER -->
+<section id="tracker" class="hidden">
+
+<div class="card">
+<h2>📊 Study Tracker</h2>
+
+<div class="stats">
+<div class="stat">
+<div class="big" id="todayMinutes">0</div>
+<small>Today's minutes</small>
+</div>
+
+<div class="stat">
+<div class="big" id="todayHours">0</div>
+<small>Today's hours</small>
+</div>
+
+<div class="stat">
+<div class="big" id="totalMinutes">0</div>
+<small>Total minutes</small>
+</div>
+
+<div class="stat">
+<div class="big" id="trackerStreak">0</div>
+<small>Study streak</small>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>➕ Record Study Session</h2>
+
+<label>Subject</label>
+<input id="trackSubject" placeholder="Example: Biochemistry">
+
+<label>Study duration (minutes)</label>
+<input id="minutes" type="number" min="1" max="1440" placeholder="60">
+
+<button onclick="addStudy()">Save Study Session</button>
+</div>
+
+<div class="card">
+<h2>📖 Study History</h2>
+<div id="history">No study sessions yet.</div>
+</div>
+
+</section>
+
+<footer>
+StudyVerse Virtual Library • Made for Students ❤️
+<br>India Standard Time (IST)
+</footer>
+
 </div>
 
 <script>
-const days = document.getElementById("monthday");
-for(let i=1;i<=31;i++){
-  days.add(new Option(i,i));
+const $=id=>document.getElementById(id);
+
+function read(key,fallback=[]){
+ try{return JSON.parse(localStorage.getItem(key))??fallback}
+ catch(e){return fallback}
 }
+function store(key,value){
+ localStorage.setItem(key,JSON.stringify(value))
+}
+function today(){
+ return new Intl.DateTimeFormat('en-CA',{
+ timeZone:'Asia/Kolkata'
+ }).format(new Date())
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c])
+}
+function openTab(tab,btn){
+ document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+ $(tab).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ refresh();
+}
+
+// TELEGRAM PROFILE
+let telegramUser=null;
+
+function initTelegram(){
+ const tg=window.Telegram?.WebApp;
+ if(tg){
+  tg.ready();
+  tg.expand();
+  telegramUser=tg.initDataUnsafe?.user||null;
+ }
+ $('telegramId').value=telegramUser?.id||'Open inside Telegram';
+ $('telegramName').value=telegramUser
+  ?[telegramUser.first_name,telegramUser.last_name].filter(Boolean).join(' ')
+  :'Telegram account not detected';
+}
+function saveProfile(){
+ const goal=Number($('goal').value);
+ if(!Number.isInteger(goal)||goal<1||goal>24){
+  alert('Enter a valid daily goal between 1 and 24.');
+  return;
+ }
+ store('svProfile',{
+  exam:$('exam').value,
+  goal
+ });
+ $('profileMessage').textContent='Profile saved successfully!';
+}
+
+// SCHEDULE
+function addSchedule(){
+ const task=$('studyTask').value.trim();
+ const date=$('studyDate').value;
+ const time=$('studyTime').value;
+ if(!task||!date||!time){
+  alert('Enter task, date and time.');
+  return;
+ }
+ const items=read('svSchedule');
+ items.push({id:Date.now(),task,date,time,done:false});
+ store('svSchedule',items);
+ $('studyTask').value='';
+ $('studyDate').value='';
+ $('studyTime').value='';
+ showSchedule();
+ showProfile();
+}
+function toggleSchedule(id,checked){
+ const items=read('svSchedule');
+ const item=items.find(x=>x.id===id);
+ if(item)item.done=checked;
+ store('svSchedule',items);
+ showSchedule();
+ showProfile();
+}
+function deleteSchedule(id){
+ store('svSchedule',read('svSchedule').filter(x=>x.id!==id));
+ showSchedule();
+ showProfile();
+}
+function makeScheduleItem(x){
+ const div=document.createElement('div');
+ div.className='item'+(x.done?' done':'');
+ const cb=document.createElement('input');
+ cb.type='checkbox';
+ cb.checked=x.done;
+ cb.onchange=()=>toggleSchedule(x.id,cb.checked);
+ const details=document.createElement('div');
+ details.className='details';
+ details.innerHTML='<strong>'+escapeHTML(x.task)+'</strong><br><small>'+
+ escapeHTML(x.date)+' • '+escapeHTML(x.time)+'</small>';
+ const del=document.createElement('button');
+ del.className='delete';
+ del.textContent='Delete';
+ del.onclick=()=>deleteSchedule(x.id);
+ div.append(cb,details,del);
+ return div;
+}
+function showSchedule(){
+ const items=read('svSchedule').sort((a,b)=>
+ (a.date+a.time).localeCompare(b.date+b.time));
+ const area=$('scheduleList');
+ area.innerHTML='';
+ if(!items.length){
+  area.textContent='No study tasks yet.';
+  return;
+ }
+ items.forEach(x=>area.append(makeScheduleItem(x)));
+}
+
+// REMINDERS
+for(let i=1;i<=31;i++)$('monthday').add(new Option(i,i));
 
 function changeRepeat(){
-  const type=document.getElementById("repeat").value;
-  document.getElementById("weekly").style.display =
-    type==="weekly" ? "block":"none";
-  document.getElementById("monthly").style.display =
-    type==="monthly" ? "block":"none";
+ const type=$('repeat').value;
+ $('weekly').classList.toggle('hidden',type!=='weekly');
+ $('monthly').classList.toggle('hidden',type!=='monthly');
 }
-
-function getReminders(){
-  return JSON.parse(localStorage.getItem("studyReminders") || "[]");
+function addReminder(){
+ const task=$('reminderTask').value.trim();
+ const time=$('reminderTime').value;
+ const repeat=$('repeat').value;
+ if(!task||!time){
+  alert('Enter a reminder and time.');
+  return;
+ }
+ const items=read('studyReminders');
+ items.push({
+  id:Date.now(),task,time,repeat,
+  day:$('weekday').value,
+  date:$('monthday').value,
+  done:false
+ });
+ store('studyReminders',items);
+ $('reminderTask').value='';
+ $('reminderTime').value='';
+ showReminders();
+ alert('Reminder saved!');
 }
-
-function saveReminder(){
-  const task=document.getElementById("task").value.trim();
-  const time=document.getElementById("time").value;
-  const repeat=document.getElementById("repeat").value;
-
-  if(!task || !time){
-    alert("Please enter a task and select a time.");
-    return;
-  }
-
-  const reminder={
-    id:Date.now(),
-    task,
-    time,
-    repeat,
-    day:document.getElementById("weekday").value,
-    date:document.getElementById("monthday").value
-  };
-
-  const reminders=getReminders();
-  reminders.push(reminder);
-  localStorage.setItem("studyReminders",JSON.stringify(reminders));
-
-  document.getElementById("task").value="";
-  document.getElementById("time").value="";
-  showReminders();
-  alert("Reminder saved!");
+function toggleReminder(id,checked){
+ const items=read('studyReminders');
+ const item=items.find(x=>x.id===id);
+ if(item)item.done=checked;
+ store('studyReminders',items);
+ showReminders();
 }
-
 function deleteReminder(id){
-  const reminders=getReminders().filter(r=>r.id!==id);
-  localStorage.setItem("studyReminders",JSON.stringify(reminders));
-  showReminders();
+ store('studyReminders',read('studyReminders').filter(x=>x.id!==id));
+ showReminders();
 }
-
 function showReminders(){
-  const reminders=getReminders();
-  const list=document.getElementById("list");
-
-  if(!reminders.length){
-    list.textContent="No reminders saved yet.";
-    return;
-  }
-
-  list.innerHTML="";
-  reminders.forEach(r=>{
-    const item=document.createElement("div");
-    item.className="reminder";
-
-    const detail=r.repeat==="weekly" ? r.day :
-      r.repeat==="monthly" ? "Date "+r.date : "Every day";
-
-    const title=document.createElement("strong");
-    title.textContent=r.task;
-
-    const info=document.createElement("p");
-    info.textContent=r.time+" • "+detail+" • IST";
-
-    const remove=document.createElement("button");
-    remove.textContent="Delete";
-    remove.onclick=()=>deleteReminder(r.id);
-
-    item.append(title,info,remove);
-    list.appendChild(item);
-  });
+ const items=read('studyReminders');
+ const area=$('reminderList');
+ area.innerHTML='';
+ if(!items.length){
+  area.textContent='No reminders saved yet.';
+  return;
+ }
+ items.forEach(r=>{
+  const detail=r.repeat==='weekly'?r.day:
+   r.repeat==='monthly'?'Day '+r.date:'Every day';
+  const div=document.createElement('div');
+  div.className='item'+(r.done?' done':'');
+  const cb=document.createElement('input');
+  cb.type='checkbox';
+  cb.checked=r.done;
+  cb.onchange=()=>toggleReminder(r.id,cb.checked);
+  const info=document.createElement('div');
+  info.className='details';
+  info.innerHTML='<strong>'+escapeHTML(r.task)+'</strong><br><small>'+
+   escapeHTML(r.time)+' • '+detail+' • IST</small>';
+  const del=document.createElement('button');
+  del.className='delete';
+  del.textContent='Delete';
+  del.onclick=()=>deleteReminder(r.id);
+  div.append(cb,info,del);
+  area.append(div);
+ });
 }
 
-showReminders();
+// STUDY TRACKER
+function getStreak(items){
+ const dates=[...new Set(items.map(x=>x.date))].sort().reverse();
+ if(!dates.length)return 0;
+ const current=new Date(today()+'T12:00:00Z');
+ const latest=new Date(dates[0]+'T12:00:00Z');
+ const gap=Math.round((current-latest)/86400000);
+ if(gap>1)return 0;
+ let streak=0;
+ for(let i=0;i<dates.length;i++){
+  const expected=new Date(current.getTime()-i*86400000);
+  if(dates[i]!==expected.toISOString().slice(0,10))break;
+  streak++;
+ }
+ return streak;
+}
+function addStudy(){
+ const subject=$('trackSubject').value.trim();
+ const minutes=Number($('minutes').value);
+ if(!subject||!Number.isInteger(minutes)||minutes<1||minutes>1440){
+  alert('Enter a subject and valid study minutes.');
+  return;
+ }
+ const items=read('svHistory');
+ items.push({id:Date.now(),subject,minutes,date:today()});
+ store('svHistory',items);
+ $('trackSubject').value='';
+ $('minutes').value='';
+ refresh();
+ alert('Study session recorded!');
+}
+function deleteStudy(id){
+ store('svHistory',read('svHistory').filter(x=>x.id!==id));
+ refresh();
+}
+function showTracker(){
+ const items=read('svHistory');
+ const todayItems=items.filter(x=>x.date===today());
+ const todayTotal=todayItems.reduce((s,x)=>s+x.minutes,0);
+ const total=items.reduce((s,x)=>s+x.minutes,0);
+ const streak=getStreak(items);
+ $('todayMinutes').textContent=todayTotal;
+ $('todayHours').textContent=(todayTotal/60).toFixed(1);
+ $('totalMinutes').textContent=total;
+ $('trackerStreak').textContent=streak;
+ $('history').innerHTML='';
+ if(!items.length){
+  $('history').textContent='No study sessions yet.';
+  return;
+ }
+ [...items].reverse().forEach(x=>{
+  const div=document.createElement('div');
+  div.className='item';
+  const info=document.createElement('div');
+  info.className='details';
+  info.innerHTML='<strong>'+escapeHTML(x.subject)+'</strong><br><small>'+
+   x.minutes+' minutes • '+escapeHTML(x.date)+'</small>';
+  const del=document.createElement('button');
+  del.className='delete';
+  del.textContent='Delete';
+  del.onclick=()=>deleteStudy(x.id);
+  div.append(info,del);
+  $('history').append(div);
+ });
+}
+
+// PROFILE DASHBOARD
+function showProfile(){
+ const history=read('svHistory');
+ const streak=getStreak(history);
+ $('profileStreak').textContent=streak+' Days';
+
+ const items=read('svSchedule').filter(x=>x.date===today());
+ const area=$('profileToday');
+ area.innerHTML='';
+ if(!items.length){
+  area.textContent='No tasks scheduled today.';
+ }else{
+  items.forEach(x=>area.append(makeScheduleItem(x)));
+ }
+ const total=items.length;
+ const completed=items.filter(x=>x.done).length;
+ const percent=total?Math.round(completed/total*100):0;
+ $('profileProgress').textContent=percent+'%';
+ $('profileBar').style.width=percent+'%';
+ $('profileProgressText').textContent=
+  completed+' of '+total+' tasks completed';
+}
+function refresh(){
+ showProfile();
+ showSchedule();
+ showReminders();
+ showTracker();
+ const p=read('svProfile',{});
+ $('exam').value=p.exam||'NEET PG';
+ $('goal').value=p.goal||5;
+}
+
+initTelegram();
+changeRepeat();
+refresh();
 </script>
 </body>
 </html>
-
-
